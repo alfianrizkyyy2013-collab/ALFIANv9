@@ -1,0 +1,55 @@
+-- Memasukkan ScreenGui ke PlayerGui
+local player = game.Players.LocalPlayer
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "GodModeGui"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Membuat Tombol (TextButton)
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 150, 0, 50)
+button.Position = UDim2.new(0.5, -75, 0.1, 0) -- Posisi tengah atas
+button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = "God Mode: OFF"
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 20
+button.Parent = screenGui
+
+-- Variabel Status
+local godModeActive = false
+
+-- Fungsi God Mode
+local function toggleGodMode()
+    godModeActive = not godModeActive
+    
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    
+    if godModeActive then
+        button.Text = "God Mode: ON"
+        button.BackgroundColor3 = Color3.fromRGB(0, 170, 0) -- Hijau
+        
+        -- Loop untuk menjaga darah tetap tak terhingga
+        spawn(function()
+            while godModeActive do
+                if humanoid then
+                    humanoid.MaxHealth = math.huge
+                    humanoid.Health = math.huge
+                end
+                task.wait(0.1)
+            end
+        end)
+    else
+        button.Text = "God Mode: OFF"
+        button.BackgroundColor3 = Color3.fromRGB(170, 0, 0) -- Merah
+        
+        -- Kembalikan ke normal
+        if humanoid then
+            humanoid.MaxHealth = 100
+            humanoid.Health = 100
+        end
+    end
+end
+
+-- Event saat tombol diklik
+button.MouseButton1Click:Connect(toggleGodMode)
